@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Town by the Bay</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="apple-touch-icon" href="TemplateData/apple-touch-icon.png">
+    <link rel="stylesheet" href="TemplateData/style.css">
+    <link rel="preload" href="TemplateData/splash.jpg" as="image">
+    <link rel="preload" href="TemplateData/title.webp" as="image">
+    <link rel="preload" href="TemplateData/NunitoSans-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
+  </head>
+  <body>
+    <!-- The game's loading screen, over everything until the game's menu is up (see the script below). -->
+    <div id="icb-splash">
+      <img class="title" src="TemplateData/title.webp" alt="Town by the Bay" draggable="false">
+      <div class="loader"><div class="track"><div class="fill"></div></div><div class="label">0%</div></div>
+    </div>
+    <div id="unity-container" class="unity-desktop">
+      <div id="unity-fullscreen-container">
+        <canvas id="unity-canvas" width="960" height="600" tabindex="-1"></canvas>
+      </div>
+      <div id="unity-warning"> </div>
+      <div id="unity-footer">
+        <div id="unity-logo-title-footer"></div>
+        <div id="unity-fullscreen-button"></div>
+        <div id="unity-build-title">Town by the Bay</div>
+      </div>
+    </div>
+    <script>
+      // This game's own saves. Unity keeps the files of every game on a site in one browser database, "/idbfs", which each
+      // open game reads whole when it starts and writes back whole. Town by the Bay is on the same site as Island City
+      // Builder (the old version, frozen at dandarawy.com/island-city-builder/), so with both open one could undo the
+      // other's changes: here that database has a name of its own. Keep the name: the web players' islands are in it.
+      (function () {
+        const own = (name) => name === "/idbfs" ? "/idbfs-town-by-the-bay" : name;
+        const open = IDBFactory.prototype.open, remove = IDBFactory.prototype.deleteDatabase;
+        IDBFactory.prototype.open = function (name, ...rest) { return open.call(this, own(name), ...rest); };
+        IDBFactory.prototype.deleteDatabase = function (name, ...rest) { return remove.call(this, own(name), ...rest); };
+      })();
+
+      // A friend's link: the share code in the address (play/?code=KX7-42P, ShareFlow.Link) is taken out before the game
+      // starts and kept for it (Assets/Plugins/WebGL/LaunchCode.jslib, WebLaunchCode.cs, which opens it). So a reload, a
+      // bookmark or a copied address never opens the code again, and the address shown is clean. Other parameters and
+      // the #part are kept. The whole feature, and how to change it: Docs/ShareLinks.md.
+      window.icbLaunchCode = null;
+      try {
+        const address = new URL(window.location.href);
+        if (address.searchParams.has("code")) {
+          window.icbLaunchCode = address.searchParams.get("code");
+          address.searchParams.delete("code");
+          window.history.replaceState(window.history.state, "", address.pathname + address.search + address.hash);
+        }
+      } catch (e) {}
+
+      let canvas = document.querySelector("#unity-canvas");
+      let fullscreenContainer = document.querySelector("#unity-fullscreen-container");
+
+      // Shows a temporary message banner/ribbon for a few seconds, or
+      // a permanent error message on top of the canvas if type=='error'.
+      // If type=='warning', a yellow highlight color is used.
+      // Modify or remove this function to customize the visually presented
+      // way that non-critical warnings and error messages are presented to the
+      // user.
+      function unityShowBanner(msg, type) {
+        var warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
+        }
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
+        }
+        updateBannerVisibility();
+      }
+
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/WebGL.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/WebGL.data.unityweb",
+        frameworkUrl: buildUrl + "/WebGL.framework.js.unityweb",
+        codeUrl: buildUrl + "/WebGL.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+
+        // If you have a custom web site structure, or want to place multiple Unity build instances on the same page,
+        // you can pass fullscreenElementID: "my-unity-fullscreen-container-id", in this configuration field to
+        // explicitly point to the element tree root that is displayed in fullscreen mode.
+        fullscreenElementID: "unity-fullscreen-container",
+
+        companyName: "DefaultCompany",
+        productName: "Town by the Bay",
+        productVersion: "0.1.0",
+        showBanner: unityShowBanner,
+        // errorHandler: function(err, url, line) {
+        //    alert("error " + err + " occurred at line " + line);
+        //    // Return 'true' if you handled this error and don't want Unity
+        //    // to process it further, 'false' otherwise.
+        //    return true;
+        // },
+      };
+
+      // By default, Unity keeps WebGL canvas render target size matched with
+      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
+      // Set this to false if you want to decouple this synchronization from
+      // happening inside the engine, and you would instead like to size up
+      // the canvas DOM size and WebGL render target sizes yourself.
+      // config.matchWebGLToCanvasSize = false;
+
+      // If you would like all file writes inside Unity Application.persistentDataPath
+      // directory to automatically persist so that the contents are remembered when
+      // the user revisits the site the next time, uncomment the following line:
+      // config.autoSyncPersistentDataPath = true;
+      // This autosyncing is currently not the default behavior to avoid regressing
+      // existing user projects that might rely on the earlier manual
+      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
+      // expected to change.
+      // Town by the Bay: on, so the islands' fixed folder (/idbfs/IslandCityBuilder, WebSaveFolder.cs), which is
+      // outside persistentDataPath, is written back to IndexedDB on every change too.
+      config.autoSyncPersistentDataPath = true;
+
+      // FullWindow: fill the whole browser client area with the game canvas on desktop too
+      // (Unity's Default template keeps desktop at a fixed 960 x 600 box).
+      document.querySelector("#unity-container").className = "unity-mobile";
+      canvas.className = "unity-mobile";
+
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        // Mobile device style:
+
+        var meta = document.createElement('meta');
+        meta.name = 'viewport';
+        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=yes';   // maximum-scale: Safari doesn't zoom into the survey's text boxes (WebTextBox.jslib)
+        document.getElementsByTagName('head')[0].appendChild(meta);
+
+        // To lower canvas resolution on mobile devices to gain some
+        // performance, uncomment the following line:
+        // config.devicePixelRatio = 1;
+
+
+      }
+
+
+      // The loading screen. Unity's progress runs to 0.9 while the files download, then on to 1 as the engine starts;
+      // the game's first scene still has to load and draw after that, so the screen stays until the game calls
+      // icbSplashDone (Assets/Plugins/WebGL/WebSplash.jslib, from WebSplash.cs once the menu has drawn a few
+      // frames), or 20 s after the engine started if it never does.
+      const splash = document.querySelector("#icb-splash");
+      const splashFill = splash.querySelector(".fill");
+      const splashLabel = splash.querySelector(".label");
+      function splashProgress(progress) {
+        splashFill.style.width = Math.round(100 * Math.min(progress, 1)) + "%";
+        splashLabel.textContent = progress < 0.9 ? Math.floor(100 * progress / 0.9) + "%" : "Starting";
+      }
+      window.icbSplashDone = function () {
+        if (!splash.isConnected || splash.classList.contains("done"))
+          return;
+        splashProgress(1);
+        splash.classList.add("done");
+        setTimeout(() => splash.remove(), 600);
+      };
+
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+          splashProgress(progress);
+        }).then((unityInstance) => {
+                setTimeout(window.icbSplashDone, 20000);
+                document.querySelector("#unity-fullscreen-button").onclick = () => {
+                  unityInstance.SetFullscreen(1);
+                };
+
+              }).catch((message) => {
+                alert(message);
+              });
+            };
+
+      document.body.appendChild(script);
+
+    </script>
+  </body>
+</html>

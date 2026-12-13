@@ -1,0 +1,42 @@
+body { padding: 0; margin: 0; background: #cfeef1 }
+#unity-container { position: absolute }
+#unity-container.unity-desktop { left: 50%; top: 50%; transform: translate(-50%, -50%) }
+#unity-container.unity-mobile { position: fixed; width: 100%; height: 100% }
+.unity-mobile #unity-fullscreen-container { width: 100%; height: 100% }
+#unity-fullscreen-container { position: relative; }
+#unity-canvas { position: absolute; width: 100%; height: 100%; background: #231F20 }
+#unity-footer { position: relative }
+.unity-mobile #unity-footer { display: none }
+#unity-logo-title-footer { float:left; width: 102px; height: 38px; background: url('unity-logo-title-footer.png') no-repeat center }
+#unity-build-title { float: right; margin-right: 10px; line-height: 38px; font-family: arial; font-size: 18px }
+#unity-fullscreen-button { cursor:pointer; float: right; width: 38px; height: 38px; background: url('fullscreen-button.png') no-repeat center }
+#unity-warning { position: absolute; left: 50%; top: 5%; transform: translate(-50%); background: white; padding: 10px; display: none; z-index: 20 }
+
+/* The game's own loading screen (replaces Unity's logo and bar): the game's title over the open sea, a progress bar at the
+   bottom. It stays up until the game says its menu is on screen (WebSplash.jslib), then fades out. The look is the
+   game's: Nunito Sans (OFL, NunitoSans-LICENSE.txt), a cream plate on a darker edge, brown text, green fill. The phones'
+   launch images have the title in the same place (Tools/Splash/launch_image.swift). */
+@font-face { font-family: "Bay Nunito"; src: url("NunitoSans-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: block }
+#icb-splash {
+  position: fixed; inset: 0; overflow: hidden; z-index: 10; container-type: size; cursor: default; user-select: none; -webkit-user-select: none;
+  background: #cfeef1 url("splash.jpg") center top / cover no-repeat;
+  font-family: "Bay Nunito", -apple-system, "Segoe UI", Roboto, sans-serif;
+  --u: min(1vmin, 10px, 0.75vw);   /* the bar follows the window: about 1/100 of its shorter side, capped on big screens */
+  --face: #FFF5DA; --edge: #B59C76; --text: #624730; --green: #4D8459; --green-edge: #3C6946;
+  transition: opacity .5s ease;
+}
+#icb-splash.done { opacity: 0; pointer-events: none }
+#icb-splash .title {   /* as wide as the window is high, its centre a little above the window's */
+  position: absolute; left: 50%; top: 47%; transform: translate(-50%, -50%);
+  width: min(100vh, 85vw); width: min(100cqh, 85cqw); height: auto; pointer-events: none;   /* the game's SplashIntro.cs draws the same, and takes the title on to the menu's corner */
+}
+#icb-splash .loader {
+  position: absolute; left: 50%; bottom: calc(var(--u) * 5); transform: translateX(-50%);
+  width: calc(var(--u) * 64); background: var(--face); border-radius: calc(var(--u) * 2.4);
+  padding: calc(var(--u) * 1.8) calc(var(--u) * 2.6);
+  box-shadow: 0 calc(var(--u) * .5) 0 var(--edge), 0 calc(var(--u) * 1.4) calc(var(--u) * 3) rgba(5, 47, 64, .28);
+  display: flex; align-items: center; gap: calc(var(--u) * 2.2);
+}
+#icb-splash .track { flex: 1; height: calc(var(--u) * 2.6); border-radius: 999px; background: #EAD8AE; box-shadow: inset 0 calc(var(--u) * .4) 0 rgba(98, 71, 48, .12); overflow: hidden }
+#icb-splash .fill { height: 100%; width: 0; border-radius: 999px; background: var(--green); box-shadow: inset 0 calc(var(--u) * -.5) 0 var(--green-edge); transition: width .3s ease }
+#icb-splash .label { color: var(--text); font-weight: 800; font-size: calc(var(--u) * 3.2); min-width: 3em; text-align: right; font-variant-numeric: tabular-nums }

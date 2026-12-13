@@ -1,0 +1,85 @@
+/* Town by the Bay's page (dandarawy.com/town-by-the-bay): the game's cream paper, greens and Nunito Sans. */
+@font-face { font-family: "Bay Nunito"; src: url("fonts/NunitoSans-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap }
+@font-face { font-family: "Bay Nunito"; src: url("fonts/NunitoSans-ExtraBold.ttf") format("truetype"); font-weight: 800; font-display: swap }
+
+:root {
+  --face: #FFF5DA; --edge: #DCC69B; --text: #624730; --soft: #80634A; --green: #4D8459; --green-edge: #3C6946;
+  --sky: #CFEEF1; --sea: #1F6F91; --page: #FFFBF0; --line: #EFE2C2;
+}
+* { box-sizing: border-box }
+html { -webkit-text-size-adjust: 100% }
+body {
+  margin: 0; background: var(--page); color: var(--text);
+  font-family: "Bay Nunito", -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 600; font-size: 17px; line-height: 1.55;
+}
+a { color: var(--sea) }
+img { display: block; max-width: 100% }
+
+/* The top: the game's title over Gull Isle. */
+.hero {
+  position: relative; min-height: min(86vh, 800px); padding: 20px 20px 36px;
+  background: var(--sky) url("img/hero.jpg") center 40% / cover no-repeat;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 32px;
+}
+.hero h1 { margin: 0; width: min(370px, 74vw) }
+.hero h1 img { width: 100%; height: auto }
+.get { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center }
+.button {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 200px; min-height: 58px;
+  padding: 10px 22px; border-radius: 16px; text-decoration: none; font-weight: 800; font-size: 18px; line-height: 1.2;
+  background: var(--face); color: var(--text); box-shadow: 0 5px 0 var(--edge), 0 10px 22px rgba(40, 60, 70, .2);
+}
+.button small { font-weight: 600; font-size: 13px; color: var(--soft) }
+.button.play { background: var(--green); color: #fff; box-shadow: 0 5px 0 var(--green-edge), 0 10px 22px rgba(40, 60, 70, .2) }
+.button.play small { color: #E8F5EA }
+.button.soon { opacity: .82; cursor: default }   /* the stores, until the game is in them */
+a.button:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--edge) }
+a.button.play:active { box-shadow: 0 2px 0 var(--green-edge) }
+
+main { max-width: 1040px; margin: 0 auto; padding: 8px 20px 24px }
+section { padding: 36px 0 }
+section + section { border-top: 2px solid var(--line) }
+h2 { margin: 0 0 18px; font-weight: 800; font-size: 28px; line-height: 1.2 }
+.lead { margin: 0 0 22px; font-size: 19px; color: var(--soft) }
+
+.shots { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px }
+.shots img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; box-shadow: 0 4px 0 var(--line) }
+.shots figure { margin: 0 }
+.shots .wide { grid-column: 1 / -1 }
+.shots .wide img { aspect-ratio: auto }
+.shots figcaption { margin-top: 6px; font-size: 14px; color: var(--soft) }
+
+.things { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 28px; margin: 0; padding: 0; list-style: none }
+.things li { background: var(--face); border-radius: 18px; padding: 16px 20px; box-shadow: 0 4px 0 var(--edge) }
+b { font-weight: 800 }
+.things b { display: block; font-weight: 800; font-size: 19px; margin-bottom: 2px }
+
+.steps { margin: 0; padding-left: 1.4em }
+.steps li { margin: 6px 0 }
+.code {
+  font-weight: 800; letter-spacing: .08em; background: var(--face); border-radius: 8px; padding: 1px 8px;
+  box-shadow: 0 2px 0 var(--edge); white-space: nowrap;
+}
+
+footer { border-top: 2px solid var(--line); padding: 22px 20px 40px; text-align: center; color: var(--soft); font-size: 15px }
+footer a { color: var(--soft) }
+footer .links { display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: center; margin-bottom: 8px }
+
+/* The privacy policy: one plain column. */
+.doc { max-width: 760px; margin: 0 auto; padding: 32px 20px 24px }
+.doc .back { font-size: 15px }
+.doc h1 { font-weight: 800; font-size: 32px; line-height: 1.2; margin: 18px 0 4px }
+.doc .date { color: var(--soft); margin: 0 0 22px }
+.doc h2 { font-size: 22px; margin: 30px 0 8px }
+.doc ul { padding-left: 1.2em }
+.doc li { margin: 6px 0 }
+
+@media (max-width: 640px) {
+  body { font-size: 16px }
+  .hero { min-height: 560px }
+  .shots, .things { grid-template-columns: 1fr }
+  .button { min-width: 0; width: 100% }
+  .get { width: 100%; max-width: 360px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+  .get .play { grid-column: 1 / -1 }   /* the stores side by side under it: more of the island shows */
+  .button.soon { padding: 8px 10px; min-height: 54px; font-size: 16px }
+}
